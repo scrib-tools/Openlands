@@ -3,7 +3,9 @@
 //! The ones that read pictures back are ignored: the server's software adapter (Basic Render Driver) gave none within their limits.
 //! Run them on a card: `test -p sf_fx_bevy --lib -- --ignored app_tests`.
 
-use std::sync::{Arc, Mutex};
+use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use bevy::camera::RenderTarget;
@@ -64,6 +66,8 @@ struct Stage {
     root: Entity,
     origin: Entity,
     effects: Vec<(String, EffectDef)>,
+    /// Last, so that the renderer is gone before the next test may start one.
+    _alone: Rc<MutexGuard<'static, ()>>,
 }
 
 fn there(right: f64, up: f64) -> WorldPos {
@@ -114,6 +118,24 @@ fn card(spawn: Spawn, color: [f32; 4], life: f32) -> EmitterDef {
 const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
 const GREEN: [f32; 4] = [0.0, 1.0, 0.0, 1.0];
 
+/// One renderer at a time: started side by side on Windows' software adapter they crash the test program now and then (BG-452).
+static RENDERER: Mutex<()> = Mutex::new(());
+
+thread_local! {
+    static MINE: RefCell<Weak<MutexGuard<'static, ()>>> = const { RefCell::new(Weak::new()) };
+}
+
+/// The one place for renderers; a test that holds it may start more of its own.
+fn alone() -> Rc<MutexGuard<'static, ()>> {
+    MINE.with_borrow_mut(|mine| {
+        mine.upgrade().unwrap_or_else(|| {
+            let held = Rc::new(RENDERER.lock().unwrap_or_else(PoisonError::into_inner));
+            *mine = Rc::downgrade(&held);
+            held
+        })
+    })
+}
+
 impl Stage {
     fn new(effects: Vec<(String, EmitterDef)>) -> Self {
         Self::with(effects, |_| {})
@@ -121,6 +143,7 @@ impl Stage {
 
     /// With the plugins `more` adds.
     fn with(effects: Vec<(String, EmitterDef)>, more: impl FnOnce(&mut App)) -> Self {
+        let alone = alone();
         let mut app = App::new();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let info = bevy::tasks::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())).expect("an adapter, llvmpipe will do").get_info();
@@ -171,7 +194,7 @@ impl Stage {
         ));
         app.finish();
         app.cleanup();
-        let mut stage = Self { app, target, root, origin, effects: Vec::new() };
+        let mut stage = Self { app, target, root, origin, effects: Vec::new(), _alone: alone };
         stage.tune("fx.enabled", "true");
         for (id, emitter) in effects {
             stage.set(&id, EffectDef { max_distance_m: 60.0, emitters: vec![emitter] });
