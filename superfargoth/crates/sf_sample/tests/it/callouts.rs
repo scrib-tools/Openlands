@@ -182,6 +182,8 @@ fn a_load_leaves_no_words_behind() {
     let folder = tempfile::tempdir().expect("a folder");
     let mut run = Run::saving(Content::load("callouts").expect("the level loads"), Some(folder.path()));
     run.app.world_mut().resource_mut::<BarkSettings>().tick_budget_ms = 60_000.0;
+    // Written at once: a slow machine is not done with it in the frame that asks.
+    run.app.world_mut().resource_mut::<sf_save_bevy::SaveConfig>().background = false;
     run.frames(60);
     assert_eq!(run.told(KeyCode::F5), "Saved");
     run.move_to(SEEN);
