@@ -273,7 +273,7 @@ fn a_drawn_box_is_opaque_inside_and_the_corners_are_transparent() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(PicturePlugin { folder: None })

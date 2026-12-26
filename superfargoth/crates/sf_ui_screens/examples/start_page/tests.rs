@@ -19,7 +19,7 @@ fn started() -> App {
     let mut app = App::new();
     let render = RenderPlugin { render_creation: RenderCreation::Automatic(Box::new(WgpuSettings { backends: None, ..default() })), ..default() };
     let window = WindowPlugin { primary_window: Some(Window::default()), exit_condition: ExitCondition::DontExit, ..default() };
-    app.add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::log::LogPlugin>());
+    app.add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>().disable::<bevy::log::LogPlugin>());
     scene(&mut app).unwrap();
     app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)));
     app.finish();

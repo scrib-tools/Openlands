@@ -154,7 +154,7 @@ fn a_gpu_meters_and_pre_exposes_the_view() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(AutoExposurePlugin);
@@ -266,7 +266,7 @@ fn print_metered_clear_sky() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((AutoExposurePlugin, sf_tunables_bevy::TunablesPlugin, SkyPlugin { settings: settings.clone(), clock: GameClock::at(172.0, 12.0, day_ms), ..default() }));

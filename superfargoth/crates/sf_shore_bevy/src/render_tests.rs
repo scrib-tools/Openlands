@@ -62,7 +62,7 @@ fn the_shore_runs_in_the_renderer_and_its_ledger_comes_back() {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(ShorePlugin);
@@ -222,7 +222,7 @@ fn shore_warmup_runs_on_the_gpu_spread_over_frames() {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(ShorePlugin);
@@ -274,7 +274,7 @@ fn the_spray_pipelines_compile_in_the_renderer() {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(ShorePlugin);
@@ -561,7 +561,7 @@ fn the_moving_window_moves_the_gpu_grid_and_frees_it_on_release() {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(ShorePlugin);

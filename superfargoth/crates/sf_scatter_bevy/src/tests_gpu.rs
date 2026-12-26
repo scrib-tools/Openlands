@@ -70,7 +70,7 @@ fn run(batched: bool, plants: Vec<sf_world::Placement>, more: &[(&str, &str)]) -
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { synchronous_pipeline_compilation: true, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>()
             // The streamed world places its entities on a grid of its own.
             .disable::<TransformPlugin>(),

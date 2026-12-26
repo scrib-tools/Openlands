@@ -137,7 +137,7 @@ fn gpu_the_players_dressed_body_stands_on_the_stage_at_1440p() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((RenderDiagnosticsPlugin, mw_assets::MwAssetsPlugin { vfs: game.vfs.clone() }, PicturePlugin { folder: None }, StagePlugin));

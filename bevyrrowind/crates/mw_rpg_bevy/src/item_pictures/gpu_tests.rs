@@ -41,7 +41,7 @@ fn app(vfs: Arc<Vfs>) -> App {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((RenderDiagnosticsPlugin, mw_assets::MwAssetsPlugin { vfs }, PicturePlugin { folder: None }))

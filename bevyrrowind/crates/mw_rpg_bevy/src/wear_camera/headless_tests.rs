@@ -39,7 +39,7 @@ pub(crate) fn app_with(cloth: mw_physics::ClothMode) -> Option<App> {
     app.register_asset_source(bevy::asset::io::AssetSourceId::Default, sf_vfs::bevy::asset_source(game.vfs.clone()));
     let render = RenderPlugin { render_creation: RenderCreation::Automatic(Box::new(WgpuSettings { backends: None, ..WgpuSettings::default() })), ..RenderPlugin::default() };
     let window = WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() };
-    app.add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::log::LogPlugin>())
+    app.add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>().disable::<bevy::log::LogPlugin>())
         .add_plugins((mw_assets::MwAssetsPlugin { vfs: game.vfs.clone() }, sf_picture_bevy::PicturePlugin { folder: None }, StagePlugin));
     mw_actors_bevy::actors::add(&mut app, game.db.clone(), game.vfs.clone(), baked.store.clone(), baked.manifest.clone(), cloth);
     app.insert_resource(ItemRecords(game.db.clone())).init_resource::<InventoryCameraSettings>();

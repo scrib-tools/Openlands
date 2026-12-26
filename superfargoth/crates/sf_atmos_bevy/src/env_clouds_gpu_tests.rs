@@ -77,7 +77,7 @@ fn overcast() -> (App, Entity) {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((sf_tunables_bevy::TunablesPlugin, sf_sky_bevy::SkyPlugin::default(), CloudsPlugin::default()))

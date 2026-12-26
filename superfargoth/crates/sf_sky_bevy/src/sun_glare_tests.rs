@@ -125,7 +125,7 @@ impl Stage {
         app.add_plugins(
             DefaultPlugins
                 .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
                 .disable::<PipelinedRenderingPlugin>(),
         )
         .add_plugins(TunablesPlugin)

@@ -68,7 +68,7 @@ fn lab(ty: WeatherType, hour: f64, edit: impl FnOnce(&mut RecordDb)) -> Lab {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((AutoExposurePlugin, sf_tunables_bevy::TunablesPlugin, SkyPlugin { settings, clock, ..default() }))

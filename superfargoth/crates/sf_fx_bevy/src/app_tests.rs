@@ -3,9 +3,7 @@
 //! The ones that read pictures back are ignored: the server's software adapter (Basic Render Driver) gave none within their limits.
 //! Run them on a card: `test -p sf_fx_bevy --lib -- --ignored app_tests`.
 
-use std::cell::RefCell;
-use std::rc::{Rc, Weak};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use bevy::camera::RenderTarget;
@@ -62,14 +60,10 @@ impl Shot {
 
 struct Stage {
     app: App,
-    /// Drawn by a driver without a card.
-    software: bool,
     target: Handle<Image>,
     root: Entity,
     origin: Entity,
     effects: Vec<(String, EffectDef)>,
-    /// Last, so that the renderer is gone before the next test may start one.
-    _alone: Rc<MutexGuard<'static, ()>>,
 }
 
 fn there(right: f64, up: f64) -> WorldPos {
@@ -120,34 +114,6 @@ fn card(spawn: Spawn, color: [f32; 4], life: f32) -> EmitterDef {
 const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
 const GREEN: [f32; 4] = [0.0, 1.0, 0.0, 1.0];
 
-/// Windows' software adapter crashed the test program right after a renderer was taken down (BG-452): there it stays until the program
-/// ends. A card's is taken down as usual.
-impl Drop for Stage {
-    fn drop(&mut self) {
-        if self.software {
-            std::mem::forget(std::mem::replace(&mut self.app, App::empty()));
-        }
-    }
-}
-
-/// One renderer at a time: started side by side on Windows' software adapter they crash the test program now and then (BG-452).
-static RENDERER: Mutex<()> = Mutex::new(());
-
-thread_local! {
-    static MINE: RefCell<Weak<MutexGuard<'static, ()>>> = const { RefCell::new(Weak::new()) };
-}
-
-/// The one place for renderers; a test that holds it may start more of its own.
-fn alone() -> Rc<MutexGuard<'static, ()>> {
-    MINE.with_borrow_mut(|mine| {
-        mine.upgrade().unwrap_or_else(|| {
-            let held = Rc::new(RENDERER.lock().unwrap_or_else(PoisonError::into_inner));
-            *mine = Rc::downgrade(&held);
-            held
-        })
-    })
-}
-
 impl Stage {
     fn new(effects: Vec<(String, EmitterDef)>) -> Self {
         Self::with(effects, |_| {})
@@ -155,7 +121,6 @@ impl Stage {
 
     /// With the plugins `more` adds.
     fn with(effects: Vec<(String, EmitterDef)>, more: impl FnOnce(&mut App)) -> Self {
-        let alone = alone();
         let mut app = App::new();
         let instance = wgpu::Instance::new(wgpu::InstanceDescriptor::new_without_display_handle());
         let info = bevy::tasks::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions::default())).expect("an adapter, llvmpipe will do").get_info();
@@ -180,7 +145,7 @@ impl Stage {
                 .set(AssetPlugin { file_path: files.to_string_lossy().into_owned(), ..default() })
                 .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
                 .disable::<TransformPlugin>()
-                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
                 .disable::<PipelinedRenderingPlugin>(),
         )
         .add_plugins((sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin, FxPlugin))
@@ -206,7 +171,7 @@ impl Stage {
         ));
         app.finish();
         app.cleanup();
-        let mut stage = Self { app, software: info.device_type == wgpu::DeviceType::Cpu, target, root, origin, effects: Vec::new(), _alone: alone };
+        let mut stage = Self { app, target, root, origin, effects: Vec::new() };
         stage.tune("fx.enabled", "true");
         for (id, emitter) in effects {
             stage.set(&id, EffectDef { max_distance_m: 60.0, emitters: vec![emitter] });

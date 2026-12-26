@@ -38,7 +38,7 @@ fn open(content: Content) -> Run {
     let render = RenderPlugin { render_creation: RenderCreation::Automatic(Box::new(WgpuSettings { backends: None, ..WgpuSettings::default() })), ..RenderPlugin::default() };
     let window = WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..WindowPlugin::default() };
     app.add_plugins(content.styles())
-        .add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<TransformPlugin>().disable::<bevy::log::LogPlugin>())
+        .add_plugins(DefaultPlugins.set(render).set(window).disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>().disable::<TransformPlugin>().disable::<bevy::log::LogPlugin>())
         .add_plugins((SamplePlugin::new(content).expect("the files are sound"), HudPlugin))
         .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_secs_f64(1.0 / f64::from(TICK_HZ))));
     app.finish();

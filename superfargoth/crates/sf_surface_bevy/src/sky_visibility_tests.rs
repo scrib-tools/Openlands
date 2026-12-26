@@ -143,7 +143,7 @@ fn the_alley_is_darker_than_open_ground() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((TunablesPlugin, SurfaceWeatherPlugin))
@@ -268,7 +268,7 @@ fn water_takes_the_sky_of_its_own_surface() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((TunablesPlugin, SurfaceWeatherPlugin, MaterialPlugin::<Water>::default()))
