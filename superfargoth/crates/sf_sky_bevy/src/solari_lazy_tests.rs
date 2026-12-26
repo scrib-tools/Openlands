@@ -34,7 +34,7 @@ fn solari_lighting_pipelines_wait_for_a_ray_traced_view() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(SolariPlugins);

@@ -157,7 +157,7 @@ fn fill_bed_matches_the_lands_ground_and_the_signed_shore_distance() {
                 synchronous_pipeline_compilation: true,
                 ..default()
             })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((ShorePlugin, TerrainPlugin::default()))
@@ -282,7 +282,7 @@ fn a_far_square_steps_on_the_host_bed_and_shows_only_after_its_first_step() {
                 synchronous_pipeline_compilation: true,
                 ..default()
             })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((ShorePlugin, TerrainPlugin::default()))

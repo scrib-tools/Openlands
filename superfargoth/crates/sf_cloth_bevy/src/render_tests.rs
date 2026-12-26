@@ -68,7 +68,7 @@ pub(crate) fn stage() -> (App, Handle<Image>, Entity) {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((TunablesPlugin, WindPlugin::default(), ClothPlugin))

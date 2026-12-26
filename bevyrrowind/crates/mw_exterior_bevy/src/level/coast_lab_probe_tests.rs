@@ -87,7 +87,7 @@ fn the_coast_labs_ground_draws_its_layers_and_each_sand_look_arm_where_asked() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(TerrainPlugin::default())

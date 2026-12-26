@@ -109,7 +109,7 @@ fn the_switch_gives_and_takes_the_view_s_ground_and_changes_only_pipelines() {
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
             .set(RenderPlugin { synchronous_pipeline_compilation: true, ..default() })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((GpuInstanceBatchPlugin, TerrainPlugin::default()))

@@ -100,7 +100,7 @@ fn probe_app(tiles: Arc<dyn TerrainTiles>, shading: TerrainLayerShading) -> (App
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins(TerrainPlugin::default())

@@ -58,7 +58,7 @@ fn gpu_the_stage_is_opaque_on_the_body_clear_around_it_and_soft_on_its_edges() {
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_plugins((PicturePlugin { folder: None }, StagePlugin));

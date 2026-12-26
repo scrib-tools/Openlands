@@ -121,7 +121,7 @@ fn a_second_camera_draws_the_live_body_with_its_own_light_and_nothing_of_the_wor
     app.add_plugins(
         DefaultPlugins
             .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
-            .disable::<bevy::winit::WinitPlugin>()
+            .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     )
     .add_systems(PostUpdate, sync_stage_copies.before(bevy::camera::visibility::VisibilitySystems::VisibilityPropagate));

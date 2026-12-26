@@ -99,7 +99,7 @@ fn app() -> (App, AssetId<Mesh>, [AssetId<StandardMaterial>; 2]) {
                 .into(),
                 ..default()
             })
-            .disable::<WinitPlugin>()
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
             .disable::<PipelinedRenderingPlugin>(),
     );
     let world = app.world_mut();

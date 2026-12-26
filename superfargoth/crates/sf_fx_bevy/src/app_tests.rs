@@ -145,7 +145,7 @@ impl Stage {
                 .set(AssetPlugin { file_path: files.to_string_lossy().into_owned(), ..default() })
                 .set(RenderPlugin { render_creation: WgpuSettings { backends: Some(info.backend.into()), ..default() }.into(), ..default() })
                 .disable::<TransformPlugin>()
-                .disable::<bevy::winit::WinitPlugin>()
+                .disable::<bevy::winit::WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
                 .disable::<PipelinedRenderingPlugin>(),
         )
         .add_plugins((sf_world_bevy::big_space::plugin::BigSpaceMinimalPlugins, TunablesPlugin, FxPlugin))
