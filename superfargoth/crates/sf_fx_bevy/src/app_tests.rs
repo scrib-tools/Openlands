@@ -62,6 +62,8 @@ impl Shot {
 
 struct Stage {
     app: App,
+    /// Drawn by a driver without a card.
+    software: bool,
     target: Handle<Image>,
     root: Entity,
     origin: Entity,
@@ -117,6 +119,16 @@ fn card(spawn: Spawn, color: [f32; 4], life: f32) -> EmitterDef {
 
 const RED: [f32; 4] = [1.0, 0.0, 0.0, 1.0];
 const GREEN: [f32; 4] = [0.0, 1.0, 0.0, 1.0];
+
+/// Windows' software adapter crashed the test program right after a renderer was taken down (BG-452): there it stays until the program
+/// ends. A card's is taken down as usual.
+impl Drop for Stage {
+    fn drop(&mut self) {
+        if self.software {
+            std::mem::forget(std::mem::replace(&mut self.app, App::empty()));
+        }
+    }
+}
 
 /// One renderer at a time: started side by side on Windows' software adapter they crash the test program now and then (BG-452).
 static RENDERER: Mutex<()> = Mutex::new(());
@@ -194,7 +206,7 @@ impl Stage {
         ));
         app.finish();
         app.cleanup();
-        let mut stage = Self { app, target, root, origin, effects: Vec::new(), _alone: alone };
+        let mut stage = Self { app, software: info.device_type == wgpu::DeviceType::Cpu, target, root, origin, effects: Vec::new(), _alone: alone };
         stage.tune("fx.enabled", "true");
         for (id, emitter) in effects {
             stage.set(&id, EffectDef { max_distance_m: 60.0, emitters: vec![emitter] });
