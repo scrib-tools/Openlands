@@ -820,6 +820,14 @@ Scene `level-night-colour` (`levels/night-colour.ron` + `.kit.ron`): seven colou
 lamp; `render.night_vision.enabled` on. Scene `level-glitter-lab` (`levels/glitter-lab.ron` + `.kit.ron`): rods and small balls of metal, 2 to 11 pixels wide, at 4, 10 and 25 m and one
 ball of 2.4 m, the low sun of 19:00; `render.specular_aa.enabled` on. It needs `Rod` and `Ball`: on the flat-shaded `Cylinder` the filter shows nothing. Proof: `level/look_labs_tests.rs`.
 
+## Hlaalu house (2026-12-27; house passed, light inside not, REMAKE-1)
+
+Scene `level-hlaalu-house` (`levels/hlaalu-house.ron`, door data `base/ai/labs/hlaalu-house.ron`): two houses on a flat 120 m street, clear, 11:00,
+`surface_weather` on so that the roof keeps the sky's light out of the room. Left the remade house, all `placed` records of the mod `hlaalu-house`
+(made in `scrib-remake`, not shipped; without it that side stays empty, each id a warning) with the real room's furniture and lamps;
+right Morrowind's `ex_hlaalu_b_05` with its load door. The level file is written by `scrib-remake/work/tiles/level.py`. It loads whole:
+nothing streams.
+
 ## Sun glare level (2026-12-25; GLARE-1 dropped, the owner kept today's look)
 
 Scene `level-sun-glare` (`levels/sun-glare.ron` + `.kit.ron`): the sun of 19:00 behind a bare tree, on a roof's ridge, between pillars, behind a

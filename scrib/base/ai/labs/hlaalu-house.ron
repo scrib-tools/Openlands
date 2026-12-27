@@ -1,0 +1,8 @@
+// The Hlaalu house level's door data (levels/hlaalu-house.ron; parsed by mw_ai::lab): Morrowind's own house leads into its
+// real cell. One way: that cell's own door leads out into Balmora, not back into the level.
+(
+    edge_lead_min: 2,
+    doors: [
+        (placed: "old door", to: Some((cell: "Balmora, Dralcea Arethi's House"))),
+    ],
+)

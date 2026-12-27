@@ -1403,6 +1403,17 @@
             flags: ["--weather", "clear", "--set", "sky.sun_glare.enabled=true"],
             checks: ["GLARE-1"],
         ),
+        // ---- Hlaalu house (levels/hlaalu-house.ron, written by scrib-remake; needs the mod and profile `hlaalu-house`) ----
+        (
+            name: "level-hlaalu-house",
+            level: "hlaalu-house",
+            camera: "side by side",
+            hour: 11.0,
+            description: "Two Hlaalu houses on a flat street at 11:00, clear: left the remade one, to walk into without loading, right Morrowind's own, whose door loads into its room; both rooms are Dralcea Arethi's in Balmora",
+            look_for: "left: the door opens, you walk in and see the street through the door and the window; right: the same house and room as Morrowind has them",
+            flags: ["--weather", "clear"],
+            checks: ["REMAKE-1"],
+        ),
         (
             name: "level-fall-leaves",
             level: "fall-leaves",
