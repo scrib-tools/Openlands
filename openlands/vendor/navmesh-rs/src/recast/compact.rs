@@ -81,6 +81,14 @@ pub struct CompactHeightfield {
 }
 
 impl CompactHeightfield {
+    /// Hands the buffers back to `ws` for its next calls (openlands patch, own: buffers kept).
+    pub fn recycle(self, ws: &mut Workspace) {
+        ws.give(self.cells);
+        ws.give(self.spans);
+        ws.give(self.dist);
+        ws.give(self.areas);
+    }
+
     /// Builds the compact heightfield from the walkable spans of `hf`
     /// (`rcBuildCompactHeightfield`). Fails with [`Error::FormatLimit`] where
     /// upstream's bit fields would overflow (more than 2^24 spans, or more than 255

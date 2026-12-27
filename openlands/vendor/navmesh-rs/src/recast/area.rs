@@ -216,6 +216,7 @@ pub fn erode_walkable_area(
             *a = NULL_AREA;
         }
     }
+    ws.give(dist);
     Ok(())
 }
 

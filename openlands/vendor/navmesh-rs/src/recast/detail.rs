@@ -136,10 +136,10 @@ impl PolyMeshDetail {
         let orig = mesh.bmin;
         let bs = mesh.border_size;
         let search_radius = 1.max(ceil_i32(mesh.max_edge_error));
-        let mut edges: Vec<i32> = Vec::new();
-        let mut tris: Vec<i32> = Vec::new();
-        let mut arr: Vec<i32> = Vec::new();
-        let mut samples: Vec<i32> = Vec::new();
+        let mut edges: Vec<i32> = ws.scratch();
+        let mut tris: Vec<i32> = ws.scratch();
+        let mut arr: Vec<i32> = ws.scratch();
+        let mut samples: Vec<i32> = ws.scratch();
         let mut cache = DetailCache::default();
         let mut verts = [0.0f32; 256 * 3];
         let mut npoly_verts = 0usize;
@@ -244,6 +244,14 @@ impl PolyMeshDetail {
             ws.reserve(&mut dmesh.tris, ntris * 4)?;
             dmesh.tris.extend(tris.iter().map(|&t| t as u8));
         }
+        for v in [edges, tris, arr, samples] {
+            ws.give(v);
+        }
+        ws.give(hp.data);
+        ws.give(cache.facets);
+        ws.give(cache.edge_of);
+        ws.give(cache.tri_of);
+        ws.give(cache.upto);
         Ok(dmesh)
     }
 }
@@ -277,7 +285,7 @@ pub(super) fn check_surface_chf(ws: &mut Workspace, chf: &CompactHeightfield) ->
     if single_layer_connections_valid(chf) {
         ws.work(chf.height as u64)
     } else {
-        *ws = before;
+        ws.restore(before);
         check_chf(ws, chf)
     }
 }
