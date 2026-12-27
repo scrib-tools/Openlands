@@ -18,5 +18,8 @@ ol_coords.workspace = true
 ol_nav.workspace = true
 ol_world.workspace = true
 
+[dev-dependencies]
+postcard.workspace = true
+
 [lints]
 workspace = true

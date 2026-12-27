@@ -21,7 +21,7 @@ fn every_work_and_every_step_of_a_bake_has_one_part_in_the_record() {
     let machine = Machine::new();
     let install = MorrowindInstall::open(machine.at("game")).unwrap();
     let progress = Progress::default();
-    let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), true, |_| ol_terrain::LayerCap::default(), &progress);
+    let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), true, None, |_| ol_terrain::LayerCap::default(), &progress);
     // Without land there is no scene: its steps are the only ones a chain registers later than at its start.
     assert!(ended.unwrap_err().to_string().contains("static scene not baked"));
 
@@ -69,7 +69,7 @@ fn what_is_left_keeps_its_old_products_and_the_bake_is_not_called_whole_until_it
     let bake = |left: &[String]| {
         let progress = Progress::default();
         assert!(progress.leave(left));
-        let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, |_| ol_terrain::LayerCap::default(), &progress);
+        let ended = run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, None, |_| ol_terrain::LayerCap::default(), &progress);
         assert!(ended.unwrap_err().to_string().contains("static scene not baked"));
         assert_eq!(progress.passed_by(), left);
         store.load_manifest(&profile).unwrap()
@@ -144,7 +144,7 @@ fn a_whole_bake_is_stamped_and_a_damaged_product_of_a_part_prepared_again_is_mad
     let machine = Machine::new();
     let install = island(&machine);
     let profile = mw_bake::profile_name(&install);
-    let bake = |progress: &Progress| run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, |_| ol_terrain::LayerCap::default(), progress);
+    let bake = |progress: &Progress| run(&install, Some(machine.at("bake")), &ol_tunables::Tunables::default(), false, None, |_| ol_terrain::LayerCap::default(), progress);
     let open = || Store::open(machine.at("bake")).unwrap();
     let whole = || (open().has_finish(&profile), open().profile_fingerprint(&profile) == Some(ol_bake::Digest(crate::mods::profile_identity().unwrap().fingerprint)));
     let usual = Progress::default();

@@ -23,8 +23,16 @@ pub fn cache_root(explicit: Option<PathBuf>) -> Result<PathBuf> {
     explicit.or_else(mw_bake::default_cache_root).ok_or_else(|| "no local data directory; pass --cache".into())
 }
 
+/// `bake --verify N`: every `every`th product of each step (of `steps` alone, if any are named) is made again after the bake and held
+/// against the stored one, each step timed with nothing beside it (bake.md "Execution").
+#[derive(Clone, Debug)]
+pub struct Sample {
+    pub every: usize,
+    pub steps: Vec<String>,
+}
+
 /// `tunables`: the run's store, for what the bake reads from it (`ai.nav.link.*`, `ai.nav.route.*`). `full`: look at every
-/// product even when nothing changed since the last finished bake ([`mw_bake::finish`]). `ground`: the ground texture arrays the
+/// product even when nothing changed since the last finished bake ([`mw_bake::finish`]), as `verify` does ([`Sample`]). `ground`: the ground texture arrays the
 /// game will load, told once the content's records are there ([`world::ground_cap`]). `progress`: told each phase, and asked on the
 /// way whether to stop (`prepare.rs`; [`Stopped`]), and told when the work of each part ran and what failed of it (`parts.rs`).
 #[allow(clippy::too_many_lines)]
@@ -33,6 +41,7 @@ pub fn run(
     cache: Option<PathBuf>,
     tunables: &ol_tunables::Tunables,
     full: bool,
+    verify: Option<&Sample>,
     ground: impl FnOnce(&ol_records::RecordDb) -> ol_terrain::LayerCap,
     progress: &Progress,
 ) -> Result {
@@ -56,7 +65,7 @@ pub fn run(
     // Content the bake goes without this time: the next one looks again.
     finishing.left.passing.extend(unread);
     // The ragdoll table is printed by a full look only.
-    let full = full || std::env::var_os("SCRIB_RAGDOLL_REPORT").is_some();
+    let full = full || verify.is_some() || std::env::var_os("SCRIB_RAGDOLL_REPORT").is_some();
     if let Some(said) = finishing.nothing_to_do(full, || started.elapsed())? {
         progress.end();
         println!("{said}");
@@ -566,6 +575,18 @@ pub fn run(
     }
     if scripts.errors() > 0 {
         errors.push(format!("{} legacy script products failed to translate or compile", scripts.errors()));
+    }
+    if let Some(sample) = verify {
+        baker.drop_shared();
+        println!("made again, every product number {} of each step:", sample.every);
+        for check in baker.verify_sample(sample.every, &sample.steps) {
+            println!("  {check}");
+            check.differ.iter().take(5).for_each(|key| eprintln!("  differs: {key}"));
+            check.failed.iter().take(5).for_each(|(key, e)| eprintln!("  failed: {key}: {e}"));
+            if !check.is_good() {
+                errors.push(format!("{}: {} products came out different and {} failed when made again", check.step, check.differ.len(), check.failed.len()));
+            }
+        }
     }
     // The very last act: from here the next bake may find nothing to do.
     finishing.end(!errors.is_empty() || !left_out.is_empty())?;

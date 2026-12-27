@@ -31,6 +31,7 @@ mod handover;
 mod look_over;
 mod memo;
 mod pin;
+mod sample;
 mod store;
 
 pub use chains::{CHAINS_AT_ONCE, Chain, ChainTime, ChainTimes, TUNABLES, run_chains};
@@ -40,6 +41,7 @@ pub use finish::{Finish, FolderFile, InputStamp, Leftovers, Look, folder_files, 
 pub use look_over::LookedOver;
 pub use memo::{FileHashMemo, StatKey};
 pub use pin::NoInputs;
+pub use sample::StepCheck;
 pub use store::{GcReport, Manifest, ObjectTail, StepSize, Store};
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
