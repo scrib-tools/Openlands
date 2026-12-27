@@ -76,7 +76,7 @@ struct SurfaceUniform {
     far_shelter: vec4<f32>,
     far_canopy: vec4<f32>,
     /// Sky visibility (gi.md O1, `view.wesl` `surface_sky_visibility`): x strength (0: off), y floor,
-    /// z screen pixels per result pixel.
+    /// z screen pixels per result pixel, w the shade's bounce (shade-bounce.md): 0 off, else 1 + the sunlight thrown back.
     sky: vec4<f32>,
     /// Puddles (BG-296; `puddle.rs`): x the hollow's depth where water starts to flood the tops (m),
     /// y pixel size where the relief is too fine to draw its waterline (m), z the share of the wetness

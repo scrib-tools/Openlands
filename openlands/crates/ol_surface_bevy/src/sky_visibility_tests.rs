@@ -19,7 +19,7 @@ use ol_tunables_bevy::{Tunables, TunablesPlugin};
 
 use crate::exposure::ExposureFrame;
 use crate::shelter::{CanopyFrame, ShelterFrame, UndersideFrame};
-use crate::sky_visibility::{MAX_PLANES, PARAM_SLOTS, SKY_BLUR_TOLERANCE, SKY_ENABLED, SKY_FLOOR, SKY_LIFT_TEXELS, SKY_NEAR_SHARE, SKY_TERRAIN_FIRST_M, SKY_WALL_SAMPLES, SKY_WALL_STEP_M, params};
+use crate::sky_visibility::{BOUNCE_ENABLED, BOUNCE_SUN, MAX_PLANES, PARAM_SLOTS, SKY_BLUR_TOLERANCE, SKY_ENABLED, SKY_FLOOR, SKY_LIFT_TEXELS, SKY_NEAR_SHARE, SKY_TERRAIN_FIRST_M, SKY_WALL_SAMPLES, SKY_WALL_STEP_M, params};
 use crate::{NoSurfaceShelter, SurfaceDebug, SkyVisibilitySettings, SkyVisibilityWanted, SurfaceStats, SurfaceUniform, SurfaceWeatherCamera, SurfaceWeatherPlugin};
 
 fn set(app: &mut App, def: &dyn AnyDef, value: Value) {
@@ -46,6 +46,12 @@ fn switch_and_override_change_the_uniform_in_clear_weather() {
     app.update();
     app.update();
     assert!((app.world().resource::<SurfaceUniform>().sky.y - 0.5).abs() < 1e-6, "the override reaches the shader");
+    assert_eq!(app.world().resource::<SurfaceUniform>().sky.w.to_bits(), 0, "the shade's bounce is off until the owner's look");
+    set(&mut app, &BOUNCE_ENABLED, Value::Bool(true));
+    set(&mut app, &BOUNCE_SUN, Value::Float(0.5));
+    app.update();
+    app.update();
+    assert!((app.world().resource::<SurfaceUniform>().sky.w - 1.5).abs() < 1e-6, "the bounce and its sunlight reach the shader");
     set(&mut app, &SKY_ENABLED, Value::Bool(false));
     app.update();
     app.update();
@@ -216,6 +222,123 @@ fn the_alley_is_darker_than_open_ground() {
     for solid in [closed, one_sided] {
         assert!(f32::from(solid) < 0.9 * f32::from(under_roof), "light comes in under the open roof only");
     }
+}
+
+/// A half float's bits, for values from 2^-14 up to 65504.
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn half_bits(v: f32) -> [u8; 2] {
+    let e = v.log2().floor();
+    let mantissa = ((v / e.exp2() - 1.0) * 1024.0) as u16;
+    ((((e as i32 + 15) as u16) << 10) | mantissa).to_le_bytes()
+}
+
+/// BG-675. A clear day's map (blue from above, the sunlit ground from below) without the sun itself, on grey: the picture's
+/// blue over red and brightness in the open, in an alley and in a closed room; off, on, and with sunlight thrown back.
+#[test]
+#[ignore = "needs a GPU adapter"]
+#[allow(clippy::too_many_lines)]
+fn the_shade_takes_the_colour_of_the_ground() {
+    use bevy::asset::RenderAssetUsages;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureViewDescriptor, TextureViewDimension};
+    const SIZE: u32 = 64;
+    const SKY: Vec3 = Vec3::new(0.52, 1.03, 2.15);
+    const GROUND: Vec3 = Vec3::new(3.4, 3.2, 3.2);
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .set(WindowPlugin { primary_window: None, exit_condition: ExitCondition::DontExit, ..default() })
+            .disable::<WinitPlugin>().disable::<bevy::audio::AudioPlugin>()
+            .disable::<PipelinedRenderingPlugin>(),
+    )
+    .add_plugins((TunablesPlugin, SurfaceWeatherPlugin))
+    .insert_resource(GlobalAmbientLight::NONE);
+    let world = app.world_mut();
+    let mut image = Image::new_target_texture(SIZE, SIZE, TextureFormat::Rgba32Float, None);
+    image.texture_descriptor.usage |= TextureUsages::COPY_SRC;
+    let target = world.resource_mut::<Assets<Image>>().add(image);
+    // Faces +X, -X, +Y, -Y, +Z, -Z, one colour each.
+    let side = 0.5 * (SKY + GROUND);
+    let texels: Vec<u8> = [side, side, SKY, GROUND, side, side].iter().flat_map(|c| [c.x, c.y, c.z, 1.0].map(half_bits).concat().repeat(16)).collect();
+    let mut cube = Image::new(Extent3d { width: 4, height: 4, depth_or_array_layers: 6 }, TextureDimension::D2, texels, TextureFormat::Rgba16Float, RenderAssetUsages::RENDER_WORLD);
+    cube.texture_view_descriptor = Some(TextureViewDescriptor { dimension: Some(TextureViewDimension::Cube), ..default() });
+    let cube = world.resource_mut::<Assets<Image>>().add(cube);
+    let mut meshes = world.resource_mut::<Assets<Mesh>>();
+    let (ground, wall) = (meshes.add(Plane3d::default().mesh().size(240.0, 240.0)), meshes.add(Cuboid::new(6.0, 8.0, 14.0)));
+    let (roof, closing) = (meshes.add(Cuboid::new(8.0, 0.3, 8.0)), meshes.add(Cuboid::new(8.0, 3.2, 0.3)));
+    let grey = StandardMaterial { base_color: Color::linear_rgb(0.3, 0.3, 0.3), perceptual_roughness: 0.85, reflectance: 0.3, ..default() };
+    let material = world.resource_mut::<Assets<StandardMaterial>>().add(grey);
+    world.spawn((Mesh3d(ground), MeshMaterial3d(material.clone()), NoSurfaceShelter));
+    let mut put = |mesh: &Handle<Mesh>, at: Transform| {
+        world.spawn((Mesh3d(mesh.clone()), MeshMaterial3d(material.clone()), at));
+    };
+    // The alley, 2 m wide at x = -8; the closed room round (0, 60).
+    put(&wall, Transform::from_xyz(-12.0, 4.0, 0.0));
+    put(&wall, Transform::from_xyz(-4.0, 4.0, 0.0));
+    let room = Vec3::new(0.0, 0.0, 60.0);
+    put(&roof, Transform::from_translation(room + Vec3::Y * 3.15));
+    for quarter in 0..4_u8 {
+        let turn = Quat::from_rotation_y(f32::from(quarter) * core::f32::consts::FRAC_PI_2);
+        put(&closing, Transform::from_translation(room + turn * Vec3::new(0.0, 1.5, 3.85)).with_rotation(turn));
+    }
+    let camera = world.spawn((
+        Camera3d::default(),
+        bevy::camera::Hdr,
+        RenderTarget::Image(target.clone().into()),
+        Projection::Perspective(PerspectiveProjection { fov: 0.2, ..default() }),
+        Transform::default().looking_to(Vec3::NEG_Y, Vec3::NEG_Z),
+        (Msaa::Off, DepthPrepass, Tonemapping::None, Exposure { ev100: 9.0 }, SurfaceWeatherCamera),
+        EnvironmentMapLight { diffuse_map: cube.clone(), specular_map: cube, intensity: 100.0, ..default() },
+    )).id();
+    app.finish();
+    app.cleanup();
+    let run = |app: &mut App, bounce: bool, sun: f64| {
+        set(app, &BOUNCE_ENABLED, Value::Bool(bounce));
+        set(app, &BOUNCE_SUN, Value::Float(sun));
+        [("open", Vec3::new(60.0, 2.0, 0.0)), ("alley", Vec3::new(-8.0, 2.0, 0.0)), ("closed room", room + Vec3::Y * 2.0)].map(|(name, from)| {
+            app.world_mut().get_mut::<Transform>(camera).unwrap().translation = from;
+            for _ in 0..100 {
+                app.update();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+            }
+            // A readback asked for now: one that runs all the time hands out pictures many frames old.
+            let pixels = Arc::new(Mutex::new(Vec::<u8>::new()));
+            let out = pixels.clone();
+            let reader = app.world_mut().spawn(Readback::texture(target.clone())).observe(move |read: On<ReadbackComplete>| {
+                let mut out = out.lock().unwrap();
+                if out.is_empty() {
+                    out.clone_from(&read.data);
+                }
+            }).id();
+            for _ in 0..1000 {
+                app.update();
+                std::thread::sleep(std::time::Duration::from_millis(5));
+                if !pixels.lock().unwrap().is_empty() {
+                    break;
+                }
+            }
+            app.world_mut().despawn(reader);
+            let data = pixels.lock().unwrap();
+            assert!(!data.is_empty(), "the picture was never read back");
+            let at = ((SIZE / 2 * SIZE + SIZE / 2) * 16) as usize;
+            let c = [0, 4, 8].map(|i| f32::from_le_bytes(data[at + i..at + i + 4].try_into().unwrap()));
+            let (blue, light) = (c[2] / c[0], ol_sky_bevy::ol_sky::luminance(Vec3::from(c)));
+            println!("bounce {bounce}, sun {sun}, {name}: blue/red {blue:.2}, light {light:.4}");
+            (blue, light)
+        })
+    };
+    let off = run(&mut app, false, 0.0);
+    let on = run(&mut app, true, 0.0);
+    let sun = run(&mut app, true, 1.0);
+    let same = |a: f32, b: f32| (a / b - 1.0).abs() < 0.03;
+    assert!(off.iter().chain(&on).chain(&sun).all(|(b, l)| b.is_finite() && l.is_finite() && *l > 0.0));
+    assert!(off[1].1 < 0.9 * off[0].1 && off[2].1 < off[1].1, "the sky is hidden in the alley, and more in the room");
+    for i in 0..3 {
+        assert!(same(on[i].1, off[i].1), "the colour alone changes no brightness");
+        assert!(sun[i].1 > 0.97 * off[i].1, "sunlight thrown back never darkens");
+    }
+    assert!(same(on[0].0, off[0].0) && same(sun[0].0, off[0].0), "open ground keeps the sky's colour");
+    assert!(on[1].0 < off[1].0 && sun[1].0 < on[1].0 && on[2].0 < 0.5 * off[2].0, "less blue where the sky is hidden");
+    assert!(sun[2].1 < 1.2 * off[2].1 && sun[1].1 > 1.5 * off[1].1, "sunlight is thrown into the alley, hardly any into a closed room (the march sees a sliver of sky)");
 }
 
 /// A water-like draw: blended (so in no depth prepass, as the water), with the refractive def or not.

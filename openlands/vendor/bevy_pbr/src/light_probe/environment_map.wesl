@@ -14,6 +14,9 @@ const FLOAT_MAX: f32 = 3.40282347e+38;
 struct EnvironmentMapLight {
     diffuse: vec3<f32>,
     specular: vec3<f32>,
+    // openlands patch (own, BG-675: shade bounce): the light the two came from, before the material.
+    irradiance: vec3<f32>,
+    radiance: vec3<f32>,
 };
 
 struct EnvironmentMapRadiances {
@@ -314,6 +317,21 @@ fn environment_map_light_clearcoat(
     (*out).specular = (*out).specular * inv_Fc * inv_Fc + clearcoat_radiances.radiance * Fc;
 }
 
+// openlands patch (own, BG-675: shade bounce): the view map's light from straight below, which for a
+// sky is the lit ground; 0 without a map.
+fn view_map_from_below() -> vec3<f32> {
+    if (light_probes.view_cubemap_index < 0) {
+        return vec3(0.0);
+    }
+    var dir = quat_rotate(light_probes.view_rotation, vec3(0.0, -1.0, 0.0));
+    dir.z = -dir.z;
+    @if(MULTIPLE_LIGHT_PROBES_IN_ARRAY)
+    let below = textureSampleLevel(bindings::diffuse_environment_maps[light_probes.view_cubemap_index], bindings::environment_map_sampler, dir, 0.0).rgb;
+    @else
+    let below = textureSampleLevel(bindings::diffuse_environment_map, bindings::environment_map_sampler, dir, 0.0).rgb;
+    return below * light_probes.intensity_for_view;
+}
+
 /// Multiscattering approximation: https://www.jcgt.org/published/0008/01/03/paper.pdf
 ///
 /// We initially used this (https://bruop.github.io/ibl) reference with Roughness Dependent
@@ -359,8 +377,12 @@ fn environment_map_light(
     if (all(radiances.irradiance == vec3(0.0)) && all(radiances.radiance == vec3(0.0))) {
         out.diffuse = vec3(0.0);
         out.specular = vec3(0.0);
+        out.irradiance = vec3(0.0);
+        out.radiance = vec3(0.0);
         return out;
     }
+    out.irradiance = radiances.irradiance;
+    out.radiance = radiances.radiance;
 
     // No real world material has specular values under 0.02, so we use this range as a
     // "pre-baked specular occlusion" that extinguishes the fresnel term, for artistic control.

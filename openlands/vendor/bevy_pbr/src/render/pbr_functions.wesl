@@ -28,7 +28,7 @@ import bevy_render::view::apply_hdr_ceiling; // openlands patch (bevyengine/bevy
 
 @if(IRRADIANCE_VOLUME) import package::light_probe::irradiance_volume;
 // openlands patch (own, GI)
-@if(SURFACE_WEATHER) import ol_surface_bevy::view::surface_sky_visibility; // openlands patch (own, SW)
+@if(SURFACE_WEATHER) import ol_surface_bevy::view::{surface_sky_visibility, surface_sky_bounce}; // openlands patch (own, SW)
 
 @if(GI_PROBES) import package::render::gi_probes;
 @if(STANDARD_MATERIAL_SHEEN) import package::render::pbr_sheen::{sheen_albedo, sheen_cover}; // openlands patch (own, PA-13: sheen)
@@ -425,6 +425,19 @@ fn specular_antialiased_roughness(perceptual_roughness: f32, N: vec3<f32>) -> f3
     }
 }
     return perceptual_roughness;
+}
+
+// openlands patch (own, BG-675: shade bounce; shade-bounce.md "Design"): the factor on light `sky` of the sky's
+// map where part of the sky is hidden. `bounce`: `surface_sky_bounce`. The floor keeps the brightness of
+// `sky` in the colour of the ground's light `below`; the sun thrown back is a share of `below` itself.
+fn shade_bounce(sky: vec3<f32>, below: vec3<f32>, bounce: vec4<f32>, visibility: f32) -> vec3<f32> {
+    let weights = vec3(0.2126, 0.7152, 0.0722);
+    let of_sky = dot(sky, weights);
+    let of_below = dot(below, weights);
+    if (of_sky <= 0.0 || of_below <= 0.0) {
+        return vec3(visibility);
+    }
+    return bounce.x + below * (bounce.y * of_sky / of_below + bounce.z) / max(sky, vec3(1.0e-3 * of_sky));
 }
 
 @if(!PREPASS_FRAGMENT)
@@ -954,9 +967,21 @@ fn apply_pbr_lighting(
         found_diffuse_indirect,
     );
 
-    indirect_light += environment_light.diffuse * diffuse_occlusion * sky_visibility;
+    // openlands patch (own, BG-675: shade bounce): what hides the sky throws the lit ground's light back.
+    var sky_diffuse = vec3(sky_visibility);
+    var sky_specular = vec3(sky_visibility);
+    @if(SURFACE_WEATHER) {
+        let bounce = surface_sky_bounce(sky_visibility);
+        if (bounce.w > 0.0 && bounce.x < 1.0) {
+            let below = environment_map::view_map_from_below();
+            sky_diffuse = shade_bounce(environment_light.irradiance, below, bounce, sky_visibility);
+            sky_specular = shade_bounce(environment_light.radiance, below, bounce, sky_visibility);
+        }
+    }
+
+    indirect_light += environment_light.diffuse * diffuse_occlusion * sky_diffuse;
     if (!use_ssr) {
-        indirect_light += environment_light.specular * specular_occlusion * sky_visibility;
+        indirect_light += environment_light.specular * specular_occlusion * sky_specular;
     }
 }
 

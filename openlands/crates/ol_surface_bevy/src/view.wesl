@@ -78,6 +78,18 @@ fn surface_sky_visibility(frag_coord: vec2<f32>, viewport: vec4<f32>, view_z: f3
     return mix(sky.y, 1.0, pow(clamp(sum / weight, 1.0e-4, 1.0), sky.x));
 }
 
+/// What stands in for the hidden sky (shade-bounce.md), from [`surface_sky_visibility`]'s own result:
+/// x the sky seen, y the floor's share in the lit ground's colour, z the share of the lit ground's
+/// light thrown back, w 0 while off.
+fn surface_sky_bounce(visibility: f32) -> vec4<f32> {
+    let sky = surface_uniform.sky;
+    if sky.x <= 0.0 || sky.w <= 0.0 {
+        return vec4(visibility, 0.0, 0.0, 0.0);
+    }
+    let seen = saturate((visibility - sky.y) / max(1.0 - sky.y, 1.0e-4));
+    return vec4(seen, (1.0 - seen) * sky.y, (1.0 - seen) * seen * (sky.w - 1.0), 1.0);
+}
+
 /// The raise's filter width (m; SW-6 `surface_raise_filter_m`) for this view's covers: their
 /// depths summed (each channel with a look, whether or not it lies anywhere now, so the width holds
 /// still while snow comes and goes), the repose `tan_repose`, at least `min_m`, the caller's

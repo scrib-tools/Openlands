@@ -80,6 +80,25 @@ pub const SKY_FLOOR: Def<f32> = def!(float "gi.sky.floor" = 0.25)
     .help("Share of the sky light left where no sky is seen: stands in for light bounced off the ground and walls")
     .source(Source::Guess);
 
+/// `gi.bounce.enabled`: [`SkyVisibilitySettings::bounce`]. Off until the owner's look (BG-675).
+// spec: openlands/docs/specs/shade-bounce.md
+pub const BOUNCE_ENABLED: Def<bool> = def!(bool "gi.bounce.enabled" = false)
+    .help("In the shade, the light left where the sky is hidden (gi.sky.floor) has the colour of the sunlit ground, not the sky's blue")
+    .source(Source::Guess);
+
+/// The live switch of [`BOUNCE_ENABLED`].
+pub const BOUNCE_SWITCH: FeatureSwitch = FeatureSwitch::new(&BOUNCE_ENABLED)
+    .label("Shade lit in the ground's colour")
+    .effect(Effect::Skips)
+    .cost(&[Cost::Gpu("main_opaque_pass_3d")])
+    .at(file!(), line!());
+
+/// `gi.bounce.sun`: [`SkyVisibilitySettings::bounce_sun`].
+pub const BOUNCE_SUN: Def<f32> = def!(float "gi.bounce.sun" = 0.0)
+    .range(0.0, 2.0)
+    .help("Sunlight that ground and walls throw back into half-hidden places (0 none, 1 as if they were lit as far as the sky is seen); needs gi.bounce.enabled")
+    .source(Source::Guess);
+
 /// `gi.sky.leaf_pass`: [`SkyVisibilitySettings::leaf_pass`].
 pub const SKY_LEAF_PASS: Def<f32> = def!(float "gi.sky.leaf_pass" = 0.6)
     .range(0.0, 1.0)
@@ -164,6 +183,10 @@ pub struct SkyVisibilitySettings {
     pub strength: f32,
     /// The share of the sky light left where none of the sky is seen.
     pub floor: f32,
+    /// The floor has the lit ground's colour, not the sky's.
+    pub bounce: bool,
+    /// The sunlight thrown back where the sky is partly hidden.
+    pub bounce_sun: f32,
     /// The share of the sky light leaves let through.
     pub leaf_pass: f32,
     pub directions: u32,
@@ -191,6 +214,8 @@ impl Default for SkyVisibilitySettings {
             on: SKY_ENABLED.default_value(),
             strength: SKY_STRENGTH.default_value(),
             floor: SKY_FLOOR.default_value(),
+            bounce: BOUNCE_ENABLED.default_value(),
+            bounce_sun: BOUNCE_SUN.default_value(),
             leaf_pass: SKY_LEAF_PASS.default_value(),
             directions: SKY_DIRECTIONS.default_value(),
             steps: SKY_STEPS.default_value(),
@@ -236,7 +261,7 @@ pub(crate) fn update(
         *wanted = now;
     }
     #[allow(clippy::cast_precision_loss)]
-    let sky = if now.0 { Vec4::new(settings.strength, settings.floor, settings.divisor as f32, 0.0) } else { Vec4::ZERO };
+    let sky = if now.0 { Vec4::new(settings.strength, settings.floor, settings.divisor as f32, if settings.bounce { 1.0 + settings.bounce_sun.max(0.0) } else { 0.0 }) } else { Vec4::ZERO };
     if uniform.sky != sky {
         uniform.sky = sky;
     }
@@ -532,6 +557,8 @@ pub(crate) fn build(app: &mut App) {
     let _ = app.add_tunable(&SKY_ENABLED).bind_resource(|s: &mut S, v| s.on = v);
     let _ = app.add_tunable(&SKY_STRENGTH).bind_resource(|s: &mut S, v| s.strength = v);
     let _ = app.add_tunable(&SKY_FLOOR).bind_resource(|s: &mut S, v| s.floor = v);
+    let _ = app.add_tunable(&BOUNCE_ENABLED).bind_resource(|s: &mut S, v| s.bounce = v);
+    let _ = app.add_tunable(&BOUNCE_SUN).bind_resource(|s: &mut S, v| s.bounce_sun = v);
     let _ = app.add_tunable(&SKY_LEAF_PASS).bind_resource(|s: &mut S, v| s.leaf_pass = v);
     let _ = app.add_tunable(&SKY_DIRECTIONS).bind_resource(|s: &mut S, v| s.directions = v);
     let _ = app.add_tunable(&SKY_STEPS).bind_resource(|s: &mut S, v| s.steps = v);
@@ -545,6 +572,7 @@ pub(crate) fn build(app: &mut App) {
     let _ = app.add_tunable(&SKY_WALL_STEP_M).bind_resource(|s: &mut S, v| s.wall_step_m = v);
     let _ = app.add_tunable(&SKY_WALL_SAMPLES).bind_resource(|s: &mut S, v| s.wall_samples = v);
     app.add_feature_switch(&SKY_SWITCH);
+    app.add_feature_switch(&BOUNCE_SWITCH);
     if app.get_sub_app(RenderApp).is_none() {
         return;
     }

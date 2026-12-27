@@ -183,6 +183,8 @@ pub const TUNABLES: &[&dyn AnyDef] = &[
     &sky_visibility::SKY_ENABLED,
     &sky_visibility::SKY_STRENGTH,
     &sky_visibility::SKY_FLOOR,
+    &sky_visibility::BOUNCE_ENABLED,
+    &sky_visibility::BOUNCE_SUN,
     &sky_visibility::SKY_LEAF_PASS,
     &sky_visibility::SKY_DIRECTIONS,
     &sky_visibility::SKY_STEPS,
